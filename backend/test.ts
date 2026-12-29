@@ -30,3 +30,26 @@ test("invalid and bot submissions", async () => {
     s.close();
   }
 });
+
+test("contact preflight permits the live site and excludes other origins", async () => {
+  const server = app.listen(0);
+  try {
+    const addr = server.address();
+    if (!addr || typeof addr === "string") throw Error();
+    const site = "https://portfilo-abhi-gautam.vercel.app";
+    for (const origin of [site, "https://unrelated.example"]) {
+      const response = await fetch("http://localhost:" + addr.port + "/contact", {
+        method: "OPTIONS",
+        headers: {
+          Origin: origin,
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type",
+        },
+      });
+      assert.equal(response.headers.get("access-control-allow-origin"),
+        origin === site ? site : null);
+    }
+  } finally {
+    server.close();
+  }
+});

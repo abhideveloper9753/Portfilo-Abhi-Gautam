@@ -7,7 +7,15 @@ const env = process.env;
 export const app = express();
 app.use(
   helmet(),
-  cors({ origin: env.FRONTEND_ORIGIN || "http://localhost:3000" }),
+  cors({
+    origin: [
+      "https://portfilo-abhi-gautam.vercel.app",
+      ...(env.FRONTEND_ORIGIN || "http://localhost:3000")
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+    ],
+  }),
   rateLimit({ windowMs: 60000, limit: 12 }),
   express.json({ limit: "16kb" }),
 );

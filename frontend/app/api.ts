@@ -9,7 +9,7 @@ export async function api(path: string, body: object) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(path === "/contact" ? 90000 : 15000),
     },
   );
   if (!res.ok) throw Error(String(res.status));

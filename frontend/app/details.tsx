@@ -114,7 +114,9 @@ export function Contact() {
           set("Message accepted for delivery.");
         } catch (err) {
           set(
-            String(err).includes("429")
+            String(err).includes("503")
+              ? "Email is not configured. Please use the email link above."
+              : String(err).includes("429")
               ? "Too many attempts. Try again in a minute."
               : "Delivery unavailable. Your draft is still here. Please try later.",
           );
